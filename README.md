@@ -2,13 +2,18 @@
 
 为 Minecraft Java 版聊天框添加中英指令候选和中文参数提示。输入指令时可以对照中文理解候选项，按 **Tab** 仍会补全原始指令。
 
-[下载 v1.6.0](https://github.com/Meng-Xi-Ya/-/releases/tag/v1.6.0)
+[下载 v1.6.2](https://github.com/Meng-Xi-Ya/Instruction-Chinese-Comparison/releases/tag/v1.6.2)
 
 ## 安装
 
-1. 准备 Minecraft Java 版 **1.21.11**、**Fabric Loader 0.19.2 或更高版本**和 **Java 21 或更高版本**。
-2. 在发行版的 **Assets** 中下载 `zh-command-hints-1.6.0.jar`，放进当前游戏实例的 `mods` 文件夹。升级时先移出旧版本。
-3. 启动 Fabric 实例。模组仅需安装在客户端，无需 Fabric API。要在游戏内调整候选样式，可同时安装适配当前版本的 Mod Menu。
+| Minecraft Java 版 | Fabric Loader | 下载文件 |
+| --- | --- | --- |
+| 1.21–1.21.5 | 0.16.10 或更新版本 | `zh-command-hints-1.6.2-mc1.21-1.21.5.jar` |
+| 1.21.6–1.21.11 | 0.18.4 或更新版本 | `zh-command-hints-1.6.2-mc1.21.6-1.21.11.jar` |
+
+使用 Java 21 或更新版本。按游戏版本下载对应的 JAR，放入客户端实例的 `mods` 文件夹。升级时先移出旧版。Fabric API 可省略，Mod Menu 可用于调整候选样式。
+
+两个区间均检查了候选绘制接口。在 1.21、1.21.4 和 1.21.11 的隔离实例中实测了设置页的打开、渲染和返回。
 
 ## 在聊天框里使用
 
@@ -34,7 +39,7 @@
 ## 常见问题
 
 - **候选只有英文。** 检查排列是否设为「只显示英文」。也可以输入 `/game` 测试，实际可见候选取决于指令权限。
-- **找不到配置入口。** 确认已安装与 Minecraft 1.21.11 适配的 Mod Menu，并已进入 Fabric 实例。
+- **找不到配置入口。** 确认已安装与当前 Minecraft 版本适配的 Mod Menu，并已进入 Fabric 实例。
 - **联机时某条指令没有中文。** 服务器和其他模组可以提供自定义指令，只有已有词条的候选会显示中文。
 
 本项目采用 [MIT 许可证](LICENSE)。
