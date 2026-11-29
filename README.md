@@ -4,6 +4,20 @@
 
 [下载 v1.7.3](https://github.com/Meng-Xi-Ya/Instruction-Chinese-Comparison/releases/tag/v1.7.3)
 
+## 实机演示
+
+### 聊天候选
+
+英文浅青、中文浅绿，选中的候选会显示为黄色。
+
+![聊天框中的中英指令候选，选中的 distance 显示为黄色](docs/screenshots/chat-suggestions.png)
+
+### 自定义指令对照
+
+左侧浏览和筛选指令，右侧可编辑译文并导入或导出 TSV。
+
+![无边框指令列表和右侧编辑面板，列表中显示绿色译文和红色未翻译标记](docs/screenshots/custom-command-editor.webp)
+
 ## 安装
 
 | Minecraft Java 版 | Fabric Loader | Java | 下载文件 |
