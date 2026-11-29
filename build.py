@@ -9,7 +9,7 @@ from uuid import uuid4
 from zipfile import ZipFile, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parent
-VERSION = '1.7.5'
+VERSION = '1.7.6'
 
 
 def adapt_list_input(text, kind):
@@ -33,6 +33,7 @@ NAMED_SYMBOLS = {
     'class_332': 'GuiGraphicsExtractor', 'class_327': 'Font', 'class_342': 'EditBox',
     'class_4185': 'Button', 'class_4241': 'OnPress', 'class_437': 'Screen',
     'class_339': 'AbstractWidget', 'class_6382': 'NarrationElementOutput',
+    'class_1074': 'I18n', 'method_4662': 'get', 'method_4663': 'exists',
     'class_11908': 'KeyEvent', 'class_11909': 'MouseButtonEvent',
     'method_48579': 'extractWidgetRenderState', 'method_47399': 'updateWidgetNarration',
     'method_37021': 'defaultButtonNarrationText', 'method_25348': 'onClick',
@@ -56,6 +57,7 @@ NAMED_SYMBOLS = {
     'class_4717': 'net.minecraft.client.gui.components.CommandSuggestions',
 }
 NAMED_CLASSES = {
+    'class_1074': 'net.minecraft.client.resources.language.I18n',
     'class_2561': 'net.minecraft.network.chat.Component',
     'class_2583': 'net.minecraft.network.chat.Style',
     'class_5250': 'net.minecraft.network.chat.MutableComponent',

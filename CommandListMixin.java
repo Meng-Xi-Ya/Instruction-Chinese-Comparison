@@ -41,6 +41,13 @@ abstract class CommandListRenderMixin {
     }
 
     @Redirect(method = "method_2373(Lnet/minecraft/class_332;II)V",
+            at = @At(value = "INVOKE", target = "Lcom/mojang/brigadier/suggestion/Suggestion;getTooltip()Lcom/mojang/brigadier/Message;"),
+            require = 0)
+    private com.mojang.brigadier.Message zhcommandhints$hideTooltip(Suggestion suggestion) {
+        return null;
+    }
+
+    @Redirect(method = "method_2373(Lnet/minecraft/class_332;II)V",
             at = @At(value = "INVOKE", target = "Lcom/mojang/brigadier/suggestion/Suggestion;getText()Ljava/lang/String;"),
             require = 1, allow = 1)
     private String zhcommandhints$displayName(Suggestion suggestion) {

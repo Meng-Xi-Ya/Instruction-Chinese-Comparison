@@ -104,7 +104,7 @@ public final class CommandLabels {
         } else {
             label = subcommandLabel(key, input.substring(1, start));
         }
-        return label;
+        return label != null || start == 1 ? label : ArgumentLabels.translate(original);
     }
 
     static String format(String original, String label, HintSettings.Order order) {
