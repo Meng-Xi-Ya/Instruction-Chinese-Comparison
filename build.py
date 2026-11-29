@@ -9,7 +9,7 @@ from uuid import uuid4
 from zipfile import ZipFile, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parent
-VERSION = '1.7.3'
+VERSION = '1.7.4'
 
 
 def adapt_list_input(text, kind):
@@ -23,9 +23,9 @@ def adapt_list_input(text, kind):
     return result
 VARIANTS = {
     'legacy': ('1.21-1.21.5', '>=1.21 <=1.21.5', '0.16.10'),
-    'modern': ('1.21.6-1.21.11', '>=1.21.6 <=1.21.11', '0.18.4'),
-    'named': ('26.1-26.1.2', ['=26.1', '=26.1.1', '=26.1.2'], '0.20.1'),
-    'named-gui': ('26.2-26.3', ['=26.2', '=26.3'], '0.20.1'),
+    'modern': ('1.21.6-1.21.11', '>=1.21.6 <=1.21.11', '0.17.3'),
+    'named': ('26.1-26.1.2', ['=26.1', '=26.1.1', '=26.1.2'], '0.19.5'),
+    'named-gui': ('26.2-26.3', ['=26.2', '=26.3'], '0.19.5'),
 }
 
 NAMED_SYMBOLS = {
