@@ -2,7 +2,7 @@
 
 为 Minecraft Java 版聊天框添加中英指令候选和中文参数提示。输入指令时可以对照中文理解候选项，按 **Tab** 仍会补全原始指令。
 
-[下载 v1.7.6](https://github.com/Meng-Xi-Ya/Instruction-Chinese-Comparison/releases/tag/v1.7.6)
+[下载 v1.7.7](https://github.com/Meng-Xi-Ya/Instruction-Chinese-Comparison/releases/tag/v1.7.7)
 
 ## 实机演示
 
@@ -32,10 +32,10 @@
 
 | Minecraft Java 版 | Fabric Loader | Java | 下载文件 |
 | --- | --- | --- | --- |
-| 1.21–1.21.5 | 0.16.10 或更新版本 | 21 | `zh-command-hints-1.7.6-mc1.21-1.21.5.jar` |
-| 1.21.6–1.21.11 | 0.17.3 或更新版本 | 21 | `zh-command-hints-1.7.6-mc1.21.6-1.21.11.jar` |
-| 26.1、26.1.1、26.1.2 | 0.19.5 或更新版本 | 25 | `zh-command-hints-1.7.6-mc26.1-26.1.2.jar` |
-| 26.2、26.3 | 0.19.5 或更新版本 | 25 | `zh-command-hints-1.7.6-mc26.2-26.3.jar` |
+| 1.21–1.21.5 | 0.16.10 或更新版本 | 21 | `zh-command-hints-1.7.7-mc1.21-1.21.5.jar` |
+| 1.21.6–1.21.11 | 0.17.3 或更新版本 | 21 | `zh-command-hints-1.7.7-mc1.21.6-1.21.11.jar` |
+| 26.1、26.1.1、26.1.2 | 0.19.5 或更新版本 | 25 | `zh-command-hints-1.7.7-mc26.1-26.1.2.jar` |
+| 26.2、26.3 | 0.19.5 或更新版本 | 25 | `zh-command-hints-1.7.7-mc26.2-26.3.jar` |
 
 按游戏版本下载一个 JAR，放入客户端实例的 `mods` 文件夹。升级时先移出旧版。指令汉语对照可单独运行。打开设置页需要安装对应版本的 Mod Menu，以及 Mod Menu 要求的前置。整合包需要满足其中所有模组的 Loader 版本要求。
 
@@ -48,6 +48,8 @@ v1.7.4 在 Minecraft 1.21 和 1.21.4（Loader 0.16.10）以及 1.21.11（Loader 
 3. 输入 `/tp ` 或 `/give `（末尾有空格），可查看后续候选或参数提示。对应指令会随世界、服务器和你的权限而变化。
 
 选择器（如 `@n`）和有译名的物品、方块 ID 会直接在候选行显示译文；物品和方块译名取自当前游戏语言。聊天候选不再显示旁边的悬停提示，Tab 仍填入原始内容。
+
+输入 `/tp @a[` 可查看 `distance=`、`dy=`、`limit=` 等筛选参数的译名。候选也覆盖常见的排序方式、游戏模式、天气、时间和难度，以及在当前游戏语言中有词条的实体、附魔和状态效果。
 
 词条覆盖常用原版指令，以及 Carpet、部分 Carpet 扩展、Axiom、JourneyMap、Chunky、spark、FTB Essentials 和 WorldEdit 的常用指令。遇到尚无中文词条的候选，会显示原文。服务器提供哪些指令以及指令能否执行，由游戏和服务器权限决定。
 
