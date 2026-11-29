@@ -40,7 +40,9 @@ public final class MenuIntegration implements ModMenuApi {
             });
             styleButtons(true, left, top + 36, columnWidth);
             styleButtons(false, left + columnWidth + GAP, top + 36, columnWidth);
-            button("保存并返回", left, top + 140, width, button -> {
+            button("自定义指令对照", left, top + 139, width, button ->
+                    field_22787.method_1507(new CustomLabelsScreen(this)));
+            button("保存并返回", left, top + 161, width, button -> {
                 try {
                     settings().save();
                     method_25419();
@@ -86,7 +88,7 @@ public final class MenuIntegration implements ModMenuApi {
         }
 
         private int top() {
-            return Math.max(14, (field_22790 - 163) / 2);
+            return Math.max(14, (field_22790 - 184) / 2);
         }
 
         private void button(String caption, int x, int y, int width, class_4185.class_4241 action) {

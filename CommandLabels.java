@@ -78,6 +78,13 @@ public final class CommandLabels {
     private static final Map<String, String> ACTION_MODES = Map.of(
             "once", "执行一次", "continuous", "持续执行", "interval", "间隔执行");
 
+    private static final class Custom {
+        static final CustomLabels INSTANCE = new CustomLabels(net.fabricmc.loader.api.FabricLoader.getInstance()
+                .getConfigDir().resolve("zhcommandhints-custom.tsv"));
+    }
+
+    static CustomLabels custom() { return Custom.INSTANCE; }
+
     private CommandLabels() {}
 
     public static String display(String original, int start, String input) {
@@ -86,6 +93,8 @@ public final class CommandLabels {
 
     public static String translation(String original, int start, String input) {
         if (!input.startsWith("/") || start < 1 || start > input.length()) return null;
+        String customLabel = custom().lookup(original, start, input);
+        if (customLabel != null) return customLabel;
         String key = original.toLowerCase(Locale.ROOT);
         String label;
         if (start == 1) {
