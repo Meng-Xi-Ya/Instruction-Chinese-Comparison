@@ -136,7 +136,7 @@ final class CustomLabels {
         return key;
     }
 
-    private static String normalize(String path) {
+    static String normalize(String path) {
         String normalized = path.strip();
         if (normalized.startsWith("/")) normalized = normalized.substring(1);
         normalized = normalized.replaceAll(" +", " ").toLowerCase(Locale.ROOT);

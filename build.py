@@ -9,7 +9,7 @@ from uuid import uuid4
 from zipfile import ZipFile, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parent
-VERSION = '1.7.0'
+VERSION = '1.7.1'
 VARIANTS = {
     'legacy': ('1.21-1.21.5', '>=1.21 <=1.21.5', '0.16.10'),
     'modern': ('1.21.6-1.21.11', '>=1.21.6 <=1.21.11', '0.18.4'),
@@ -30,6 +30,8 @@ NAMED_SYMBOLS = {
     'field_22787': 'minecraft', 'field_22789': 'this.width', 'field_22790': 'this.height',
     'field_22793': 'font', 'method_1507': 'setScreen', 'method_27523': 'plainSubstrByWidth',
     'method_1852': 'setValue', 'method_1863': 'setResponder', 'method_1880': 'setMaxLength',
+    'method_1562': 'getConnection', 'method_2886': 'getCommands', 'method_25401': 'mouseScrolled',
+    'field_22763': 'active', 'field_22764': 'visible',
     'field_21610': 'currentParse', 'field_2768': 'originalContents',
     'method_23920': 'showSuggestions', 'method_2373': 'extractRenderState', 'method_25303': 'text',
     'class_4717$class_464': 'net.minecraft.client.gui.components.CommandSuggestions$SuggestionsList',

@@ -121,7 +121,12 @@ public final class CommandLabels {
         if (prefix.isEmpty() || !Character.isWhitespace(prefix.charAt(prefix.length() - 1))) return null;
         String[] words = prefix.strip().toLowerCase(Locale.ROOT).split("\\s+");
         words[0] = commandKey(words[0]);
-        if (words[0].equals("/schematic")) words[0] = "/schem";
+        words[0] = switch (words[0]) {
+            case "/schematic", "schem", "schematic" -> "/schem";
+            case "sparkc" -> "spark";
+            case "we" -> "worldedit";
+            default -> words[0];
+        };
         if (words.length > 1 && (words[0].equals("player") || words[0].equals("playeraction"))) words[1] = "*";
         if (words.length == 3 && words[0].equals("player")
                 && (words[2].equals("attack") || words[2].equals("use") || words[2].equals("jump"))) {
