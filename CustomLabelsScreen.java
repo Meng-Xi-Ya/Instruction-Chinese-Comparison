@@ -8,18 +8,27 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.class_11908;
+import net.minecraft.class_11909;
 import net.minecraft.class_2561;
 import net.minecraft.class_332;
+import net.minecraft.class_339;
 import net.minecraft.class_342;
 import net.minecraft.class_4185;
 import net.minecraft.class_437;
+import net.minecraft.class_6382;
 
 final class CustomLabelsScreen extends class_437 {
-    private static final int LIST_TOP = 72;
-    private static final int ROW_HEIGHT = 21;
+    private static final int LIST_TOP = 92;
+    private static final int ROW_HEIGHT = 18;
+    private static final int TEXT = 0xFFF3F3F3;
+    private static final int MUTED = 0xFFD0D6DD;
+    private static final int TRANSLATED = 0xFF91E9A2;
+    private static final int UNTRANSLATED = 0xFFFF8F8F;
     private final class_437 parent;
     private final CustomLabels labels = CommandLabels.custom();
-    private final List<class_4185> rows = new ArrayList<>();
+    private Rows rows;
+    private int visibleRows;
     private Set<String> gamePaths = Set.of();
     private List<Entry> entries = List.of();
     private Filter filter = Filter.ALL;
@@ -37,6 +46,7 @@ final class CustomLabelsScreen extends class_437 {
     private int rightX;
     private int rightWidth;
     private String selected;
+    private String selectedPath;
     private String query = "";
     private String draftCommand = "";
     private String draftChinese = "";
@@ -54,9 +64,9 @@ final class CustomLabelsScreen extends class_437 {
     protected void method_25426() {
         int panelWidth = Math.min(660, field_22789 - 16);
         leftX = (field_22789 - panelWidth) / 2;
-        leftWidth = (panelWidth - 12) / 2;
-        rightX = leftX + leftWidth + 12;
-        rightWidth = panelWidth - leftWidth - 12;
+        leftWidth = (panelWidth - 14) * 55 / 100;
+        rightX = leftX + leftWidth + 14;
+        rightWidth = panelWidth - leftWidth - 14;
         int leftHalf = (leftWidth - 4) / 2;
         int rightHalf = (rightWidth - 4) / 2;
         var connection = field_22787.method_1562();
@@ -74,14 +84,10 @@ final class CustomLabelsScreen extends class_437 {
             refreshEntries();
         });
         button("手动新增", leftX + leftHalf + 4, 47, leftWidth - leftHalf - 4, b -> openEditor(null));
-        rows.clear();
-        int rowCount = Math.max(1, (field_22790 - LIST_TOP - 30) / ROW_HEIGHT);
-        for (int i = 0; i < rowCount; i++) {
-            int row = i;
-            rows.add(button("", leftX, LIST_TOP + i * ROW_HEIGHT, leftWidth, b -> openEditor(entries.get(offset + row))));
-        }
-        previousButton = button("上一页", leftX, field_22790 - 25, leftHalf, b -> scroll(-rows.size()));
-        nextButton = button("下一页", leftX + leftHalf + 4, field_22790 - 25, leftWidth - leftHalf - 4, b -> scroll(rows.size()));
+        visibleRows = Math.max(0, (field_22790 - LIST_TOP - 30) / ROW_HEIGHT);
+        rows = method_37063(createRows());
+        previousButton = button("上一页", leftX, field_22790 - 25, leftHalf, b -> scroll(-visibleRows));
+        nextButton = button("下一页", leftX + leftHalf + 4, field_22790 - 25, leftWidth - leftHalf - 4, b -> scroll(visibleRows));
 
         command = text("指令候选路径", rightX, 37, rightWidth, CustomLabels.PATH_LIMIT + 1, draftCommand);
         command.method_1863(value -> draftCommand = value);
@@ -135,20 +141,31 @@ final class CustomLabelsScreen extends class_437 {
     }
 
     private void updateRows() {
-        offset = Math.max(0, Math.min(offset, Math.max(0, entries.size() - rows.size())));
-        for (int i = 0; i < rows.size(); i++) {
-            class_4185 row = rows.get(i);
-            int index = offset + i;
-            row.field_22764 = index < entries.size();
-            if (!row.field_22764) continue;
-            Entry entry = entries.get(index);
-            String marker = entry.key().equals(selected) ? "▶ " : "";
-            String state = entry.custom() ? "自定义" : entry.translation() != null ? "已译" : "未译";
-            String title = marker + "[" + state + "] /" + entry.path();
-            row.method_25355(class_2561.method_43470(field_22793.method_27523(title, leftWidth - 10)));
+        offset = Math.max(0, Math.min(offset, Math.max(0, entries.size() - visibleRows)));
+        previousButton.field_22763 = visibleRows > 0 && offset > 0;
+        nextButton.field_22763 = visibleRows > 0 && offset + visibleRows < entries.size();
+        int count = Math.min(visibleRows, entries.size() - offset);
+        rows.field_22763 = count > 0;
+        int index = visibleSelection();
+        rows.method_25355(class_2561.method_43470(index < 0 ? "指令列表" :
+                "指令列表：/" + entries.get(index).path() + "，" + translationText(entries.get(index))));
+    }
+
+    private int visibleSelection() {
+        for (int i = offset; i < Math.min(entries.size(), offset + visibleRows); i++) {
+            if (entries.get(i).path().equals(selectedPath)) return i;
         }
-        previousButton.field_22763 = offset > 0;
-        nextButton.field_22763 = offset + rows.size() < entries.size();
+        return -1;
+    }
+
+    private int rowAt(double y) {
+        if (y < LIST_TOP || y >= LIST_TOP + visibleRows * ROW_HEIGHT) return -1;
+        int index = offset + (int) ((y - LIST_TOP) / ROW_HEIGHT);
+        return index < entries.size() ? index : -1;
+    }
+
+    private static String translationText(Entry entry) {
+        return entry.translation() == null ? "[未翻译]" : entry.translation();
     }
 
     private void scroll(int step) {
@@ -165,9 +182,118 @@ final class CustomLabelsScreen extends class_437 {
         return super.method_25401(x, y, horizontal, vertical);
     }
 
+    private int translationX() {
+        return leftX + leftWidth * 58 / 100;
+    }
+
+    private String fit(String text, int width) {
+        if (field_22793.method_27523(text, width).equals(text)) return text;
+        return field_22793.method_27523(text, width - 9) + "…";
+    }
+
+    private Rows createRows() {
+        // INPUT_FACTORY
+        String mouseEvent = FabricLoader.getInstance().getMappingResolver()
+                .mapClassName("intermediary", "net.minecraft.class_11909");
+        try {
+            Class.forName(mouseEvent, false, getClass().getClassLoader());
+            return new EventRows();
+        } catch (ClassNotFoundException ignored) {
+            return new LegacyRows();
+        }
+        // INPUT_FACTORY_END
+    }
+
+    private abstract class Rows extends class_339 {
+        Rows() {
+            super(leftX, LIST_TOP, leftWidth, visibleRows * ROW_HEIGHT, class_2561.method_43470("指令列表"));
+        }
+
+        @Override
+        protected void method_48579(class_332 graphics, int mouseX, int mouseY, float delta) {
+            int hovered = mouseX >= leftX && mouseX < leftX + leftWidth ? rowAt(mouseY) : -1;
+            int translationX = translationX();
+            int count = Math.min(entries.size(), offset + visibleRows);
+            for (int i = offset; i < count; i++) {
+                Entry entry = entries.get(i);
+                int top = LIST_TOP + (i - offset) * ROW_HEIGHT;
+                boolean selected = entry.path().equals(selectedPath);
+                if (selected || i == hovered) {
+                    graphics.method_25294(leftX, top, leftX + leftWidth, top + ROW_HEIGHT,
+                            selected ? 0x554C88A4 : 0x26FFFFFF);
+                }
+                if (selected) {
+                    graphics.method_25294(leftX, top + 2, leftX + 2, top + ROW_HEIGHT - 2, 0xFF8DCAE3);
+                }
+                graphics.method_25303(field_22793, fit("/" + entry.path(), translationX - leftX - 13),
+                        leftX + 7, top + 5, TEXT);
+                graphics.method_25303(field_22793, fit(translationText(entry), leftX + leftWidth - translationX - 5),
+                        translationX, top + 5, entry.translation() == null ? UNTRANSLATED : TRANSLATED);
+            }
+        }
+
+        @Override
+        protected void method_47399(class_6382 output) {
+            method_37021(output);
+        }
+
+        final void clickRow(double y) {
+            int index = rowAt(y);
+            if (index >= 0) openEditor(entries.get(index));
+        }
+
+        final boolean navigate(int direction, boolean activate) {
+            if (!method_25370() || visibleRows == 0 || entries.isEmpty()) return false;
+            int current = visibleSelection();
+            if (activate) {
+                openEditor(entries.get(current < 0 ? offset : current));
+            } else {
+                int index = current < 0 ? offset : Math.max(0, Math.min(entries.size() - 1, current + direction));
+                if (index < offset) offset = index;
+                if (index >= offset + visibleRows) offset = index - visibleRows + 1;
+                openEditor(entries.get(index));
+            }
+            return true;
+        }
+    }
+
+    // LEGACY_INPUT
+    private final class LegacyRows extends Rows {
+        public void method_25348(double x, double y) {
+            clickRow(y);
+        }
+
+        public boolean method_25404(int key, int scan, int modifiers) {
+            return switch (key) {
+                case 265 -> navigate(-1, false);
+                case 264 -> navigate(1, false);
+                case 257, 335, 32 -> navigate(0, true);
+                default -> false;
+            };
+        }
+    }
+    // LEGACY_INPUT_END
+
+    // EVENT_INPUT
+    private final class EventRows extends Rows {
+        @Override
+        public void method_25348(class_11909 click, boolean doubleClick) {
+            clickRow(click.comp_4799());
+        }
+
+        @Override
+        public boolean method_25404(class_11908 key) {
+            if (key.method_74234()) return navigate(-1, false);
+            if (key.method_74235()) return navigate(1, false);
+            return key.method_74229() && navigate(0, true);
+        }
+    }
+    // EVENT_INPUT_END
+
     private void openEditor(Entry entry) {
         editing = true;
         selected = entry == null ? null : entry.key();
+        selectedPath = entry == null ? null : entry.path();
         command.method_1852(entry == null ? "" : "/" + entry.path());
         chinese.method_1852(entry == null || entry.translation() == null ? "" : entry.translation());
         report("", false);
@@ -236,6 +362,9 @@ final class CustomLabelsScreen extends class_437 {
     public void method_25394(class_332 graphics, int mouseX, int mouseY, float delta) {
         super.method_25394(graphics, mouseX, mouseY, delta);
         graphics.method_25300(field_22793, "自定义指令对照", field_22789 / 2, 9, 0xFFFFFFFF);
+        graphics.method_25303(field_22793, "指令", leftX + 7, 76, MUTED);
+        graphics.method_25303(field_22793, "中文对照", translationX(), 76, MUTED);
+        graphics.method_25294(leftX, 87, leftX + leftWidth, 88, 0x40FFFFFF);
         int leftCenter = leftX + leftWidth / 2;
         int rightCenter = rightX + rightWidth / 2;
         if (entries.isEmpty()) {

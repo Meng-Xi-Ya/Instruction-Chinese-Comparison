@@ -9,7 +9,18 @@ from uuid import uuid4
 from zipfile import ZipFile, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parent
-VERSION = '1.7.1'
+VERSION = '1.7.3'
+
+
+def adapt_list_input(text, kind):
+    drop = 'EVENT_INPUT' if kind == 'legacy' else 'LEGACY_INPUT'
+    result = re.sub(rf'    // {drop}\n.*?    // {drop}_END\n', '', text, flags=re.S)
+    row_type = 'LegacyRows' if kind == 'legacy' else 'EventRows'
+    result = re.sub(r'        // INPUT_FACTORY\n.*?        // INPUT_FACTORY_END\n',
+                    f'        return new {row_type}();\n', result, flags=re.S)
+    if kind == 'legacy':
+        result = re.sub(r'^import net\.minecraft\.class_1190[89];\n', '', result, flags=re.M)
+    return result
 VARIANTS = {
     'legacy': ('1.21-1.21.5', '>=1.21 <=1.21.5', '0.16.10'),
     'modern': ('1.21.6-1.21.11', '>=1.21.6 <=1.21.11', '0.18.4'),
@@ -21,6 +32,13 @@ NAMED_SYMBOLS = {
     'class_2561': 'Component', 'class_2583': 'Style', 'class_5250': 'MutableComponent',
     'class_332': 'GuiGraphicsExtractor', 'class_327': 'Font', 'class_342': 'EditBox',
     'class_4185': 'Button', 'class_4241': 'OnPress', 'class_437': 'Screen',
+    'class_339': 'AbstractWidget', 'class_6382': 'NarrationElementOutput',
+    'class_11908': 'KeyEvent', 'class_11909': 'MouseButtonEvent',
+    'method_48579': 'extractWidgetRenderState', 'method_47399': 'updateWidgetNarration',
+    'method_37021': 'defaultButtonNarrationText', 'method_25348': 'onClick',
+    'method_25404': 'keyPressed', 'method_25370': 'isFocused',
+    'comp_4799': 'y', 'method_74234': 'isUp', 'method_74235': 'isDown',
+    'method_74229': 'isSelection', 'method_25294': 'fill',
     'method_43470': 'literal', 'method_10852': 'append', 'method_10862': 'setStyle',
     'field_24360': 'EMPTY', 'method_36139': 'withColor', 'method_10982': 'withItalic',
     'method_25426': 'init', 'method_25394': 'extractRenderState', 'method_25419': 'onClose',
@@ -46,6 +64,10 @@ NAMED_CLASSES = {
     'class_342': 'net.minecraft.client.gui.components.EditBox',
     'class_4185': 'net.minecraft.client.gui.components.Button',
     'class_437': 'net.minecraft.client.gui.screens.Screen',
+    'class_339': 'net.minecraft.client.gui.components.AbstractWidget',
+    'class_6382': 'net.minecraft.client.gui.narration.NarrationElementOutput',
+    'class_11908': 'net.minecraft.client.input.KeyEvent',
+    'class_11909': 'net.minecraft.client.input.MouseButtonEvent',
 }
 
 
@@ -82,6 +104,8 @@ def build(variant, classpath, javac):
                 adapted = original.replace('Ljava/lang/String;III)V', 'Ljava/lang/String;III)I')
                 adapted = adapted.replace('private void zhcommandhints$draw', 'private int zhcommandhints$draw')
                 adapted = adapted.replace('        context.method_27535', '        return context.method_27535')
+            if source.name == 'CustomLabelsScreen.java' and (named or variant == 'legacy'):
+                adapted = adapt_list_input(adapted, 'legacy' if variant == 'legacy' else 'named')
             if named:
                 adapted = adapt_named(source.name, adapted)
             if variant == 'named-gui':

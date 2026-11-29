@@ -30,8 +30,8 @@ public final class HintSettings {
         }
     }
 
-    private static final Style DEFAULT_STYLE = new Style(Color.VANILLA, Color.VANILLA, false);
-    static final HintSettings DEFAULT = new HintSettings(Order.ENGLISH_FIRST, DEFAULT_STYLE, DEFAULT_STYLE);
+    static final HintSettings DEFAULT = new HintSettings(Order.ENGLISH_FIRST,
+            new Style(Color.AQUA, Color.YELLOW, false), new Style(Color.GREEN, Color.YELLOW, false));
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("zhcommandhints.properties");
     private static HintSettings current = load();
     final Order order;
@@ -52,9 +52,9 @@ public final class HintSettings {
         if (!Files.exists(FILE)) return DEFAULT;
         try (var in = Files.newInputStream(FILE)) {
             values.load(in);
-            Style legacy = readStyle(values, "", DEFAULT_STYLE);
             return new HintSettings(read(values, "order", DEFAULT.order),
-                    readStyle(values, "english.", legacy), readStyle(values, "chinese.", legacy));
+                    readStyle(values, "english.", readStyle(values, "", DEFAULT.english)),
+                    readStyle(values, "chinese.", readStyle(values, "", DEFAULT.chinese)));
         } catch (IOException | IllegalArgumentException e) {
             return DEFAULT;
         }
