@@ -15,18 +15,17 @@ public final class HintSettings {
     }
 
     enum Color {
-        VANILLA("默认", 0), WHITE("白色", 0xFFFFFFFF), GRAY("浅灰", 0xFFAAAAAA),
+        WHITE("白色", 0xFFFFFFFF), GRAY("浅灰", 0xFFAAAAAA),
         AQUA("浅青", 0xFF55FFFF), BLUE("浅蓝", 0xFF77AAFF), GREEN("浅绿", 0xFF55FF55),
         YELLOW("黄色", 0xFFFFFF55), GOLD("金色", 0xFFFFAA00), PINK("粉色", 0xFFFF55FF), RED("浅红", 0xFFFF5555);
         final String label;
         final int argb;
         Color(String label, int argb) { this.label = label; this.argb = argb; }
-        int apply(int vanilla) { return this == VANILLA ? vanilla : argb; }
     }
 
     record Style(Color normal, Color selected, boolean italic) {
         int color(int vanilla) {
-            return (vanilla == 0xFFFFFF00 ? selected : normal).apply(vanilla);
+            return (vanilla == 0xFFFFFF00 ? selected : normal).argb;
         }
     }
 
@@ -53,17 +52,24 @@ public final class HintSettings {
         try (var in = Files.newInputStream(FILE)) {
             values.load(in);
             return new HintSettings(read(values, "order", DEFAULT.order),
-                    readStyle(values, "english.", readStyle(values, "", DEFAULT.english)),
-                    readStyle(values, "chinese.", readStyle(values, "", DEFAULT.chinese)));
+                    readStyle(values, "english.", DEFAULT.english),
+                    readStyle(values, "chinese.", DEFAULT.chinese));
         } catch (IOException | IllegalArgumentException e) {
             return DEFAULT;
         }
     }
 
-    private static Style readStyle(Properties values, String prefix, Style fallback) {
-        return new Style(read(values, prefix + "normal", fallback.normal()),
-                read(values, prefix + "selected", fallback.selected()),
-                Boolean.parseBoolean(values.getProperty(prefix + "italic", Boolean.toString(fallback.italic()))));
+    private static Style readStyle(Properties values, String prefix, Style defaults) {
+        return new Style(readColor(values, prefix, "normal", defaults.normal()),
+                readColor(values, prefix, "selected", defaults.selected()),
+                Boolean.parseBoolean(values.getProperty(prefix + "italic",
+                        values.getProperty("italic", Boolean.toString(defaults.italic())))));
+    }
+
+    private static Color readColor(Properties values, String prefix, String key, Color defaultColor) {
+        Color shared = read(values, key, defaultColor);
+        return "VANILLA".equals(values.getProperty(prefix + key))
+                ? defaultColor : read(values, prefix + key, shared);
     }
 
     private static void writeStyle(Properties values, String prefix, Style style) {

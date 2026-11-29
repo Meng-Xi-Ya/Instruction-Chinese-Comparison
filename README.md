@@ -2,7 +2,7 @@
 
 为 Minecraft Java 版聊天框添加中英指令候选和中文参数提示。输入指令时可以对照中文理解候选项，按 **Tab** 仍会补全原始指令。
 
-[下载 v1.7.4](https://github.com/Meng-Xi-Ya/Instruction-Chinese-Comparison/releases/tag/v1.7.4)
+[下载 v1.7.5](https://github.com/Meng-Xi-Ya/Instruction-Chinese-Comparison/releases/tag/v1.7.5)
 
 ## 实机演示
 
@@ -32,10 +32,10 @@
 
 | Minecraft Java 版 | Fabric Loader | Java | 下载文件 |
 | --- | --- | --- | --- |
-| 1.21–1.21.5 | 0.16.10 或更新版本 | 21 | `zh-command-hints-1.7.4-mc1.21-1.21.5.jar` |
-| 1.21.6–1.21.11 | 0.17.3 或更新版本 | 21 | `zh-command-hints-1.7.4-mc1.21.6-1.21.11.jar` |
-| 26.1、26.1.1、26.1.2 | 0.19.5 或更新版本 | 25 | `zh-command-hints-1.7.4-mc26.1-26.1.2.jar` |
-| 26.2、26.3 | 0.19.5 或更新版本 | 25 | `zh-command-hints-1.7.4-mc26.2-26.3.jar` |
+| 1.21–1.21.5 | 0.16.10 或更新版本 | 21 | `zh-command-hints-1.7.5-mc1.21-1.21.5.jar` |
+| 1.21.6–1.21.11 | 0.17.3 或更新版本 | 21 | `zh-command-hints-1.7.5-mc1.21.6-1.21.11.jar` |
+| 26.1、26.1.1、26.1.2 | 0.19.5 或更新版本 | 25 | `zh-command-hints-1.7.5-mc26.1-26.1.2.jar` |
+| 26.2、26.3 | 0.19.5 或更新版本 | 25 | `zh-command-hints-1.7.5-mc26.2-26.3.jar` |
 
 按游戏版本下载一个 JAR，放入客户端实例的 `mods` 文件夹。升级时先移出旧版。指令汉语对照可单独运行。打开设置页需要安装对应版本的 Mod Menu，以及 Mod Menu 要求的前置。整合包需要满足其中所有模组的 Loader 版本要求。
 
