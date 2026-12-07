@@ -14,6 +14,17 @@ public final class HintSettings {
         Order(String label) { this.label = label; }
     }
 
+    enum Layout { COMPACT("紧凑"), COLUMNS("双列");
+        final String label;
+        Layout(String label) { this.label = label; }
+    }
+
+    enum Rows { TEN("10 行", 10), FIFTEEN("15 行", 15), TWENTY("20 行", 20), AUTO("自动", Integer.MAX_VALUE);
+        final String label;
+        final int limit;
+        Rows(String label, int limit) { this.label = label; this.limit = limit; }
+    }
+
     enum Color {
         WHITE("白色", 0xFFFFFFFF), GRAY("浅灰", 0xFFAAAAAA),
         AQUA("浅青", 0xFF55FFFF), BLUE("浅蓝", 0xFF77AAFF), GREEN("浅绿", 0xFF55FF55),
@@ -36,15 +47,33 @@ public final class HintSettings {
     final Order order;
     final Style english;
     final Style chinese;
+    final Layout layout;
+    final Rows rows;
 
     HintSettings(Order order, Style english, Style chinese) {
+        this(order, english, chinese, Layout.COMPACT, Rows.TEN);
+    }
+
+    HintSettings(Order order, Style english, Style chinese, Layout layout, Rows rows) {
         this.order = order;
+        this.layout = layout;
+        this.rows = rows;
         this.english = english;
         this.chinese = chinese;
     }
 
     public static HintSettings get() { return current; }
     public static Order order() { return current.order; }
+
+    public boolean twoColumns() {
+        return layout == Layout.COLUMNS && (order == Order.ENGLISH_FIRST || order == Order.CHINESE_FIRST);
+    }
+
+    public boolean chineseFirst() { return order == Order.CHINESE_FIRST; }
+
+    public int suggestionRows(int screenHeight) {
+        return Math.max(1, Math.min(rows.limit, (screenHeight - 17) / 12));
+    }
 
     private static HintSettings load() {
         Properties values = new Properties();
@@ -53,7 +82,8 @@ public final class HintSettings {
             values.load(in);
             return new HintSettings(read(values, "order", DEFAULT.order),
                     readStyle(values, "english.", DEFAULT.english),
-                    readStyle(values, "chinese.", DEFAULT.chinese));
+                    readStyle(values, "chinese.", DEFAULT.chinese),
+                    read(values, "layout", DEFAULT.layout), read(values, "rows", DEFAULT.rows));
         } catch (IOException | IllegalArgumentException e) {
             return DEFAULT;
         }
@@ -89,6 +119,8 @@ public final class HintSettings {
     void save() throws IOException {
         Properties values = new Properties();
         values.setProperty("order", order.name());
+        values.setProperty("layout", layout.name());
+        values.setProperty("rows", rows.name());
         writeStyle(values, "english.", english);
         writeStyle(values, "chinese.", chinese);
         Files.createDirectories(FILE.getParent());

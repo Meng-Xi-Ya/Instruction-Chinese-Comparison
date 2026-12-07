@@ -9,7 +9,7 @@ from uuid import uuid4
 from zipfile import ZipFile, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parent
-VERSION = '1.7.7'
+VERSION = '1.7.8'
 
 
 def adapt_list_input(text, kind):
@@ -40,6 +40,7 @@ NAMED_SYMBOLS = {
     'method_25404': 'keyPressed', 'method_25370': 'isFocused',
     'comp_4799': 'y', 'method_74234': 'isUp', 'method_74235': 'isDown',
     'method_74229': 'isSelection', 'method_25294': 'fill',
+    'method_74232': 'isLeft', 'method_74233': 'isRight',
     'method_43470': 'literal', 'method_10852': 'append', 'method_10862': 'setStyle',
     'field_24360': 'EMPTY', 'method_36139': 'withColor', 'method_10982': 'withItalic',
     'method_25426': 'init', 'method_25394': 'extractRenderState', 'method_25419': 'onClose',
@@ -51,7 +52,10 @@ NAMED_SYMBOLS = {
     'method_1852': 'setValue', 'method_1863': 'setResponder', 'method_1880': 'setMaxLength',
     'method_1562': 'getConnection', 'method_2886': 'getCommands', 'method_25401': 'mouseScrolled',
     'field_22763': 'active', 'field_22764': 'visible',
-    'field_21610': 'currentParse', 'field_2768': 'originalContents',
+    'field_21610': 'currentParse', 'field_2768': 'originalContents', 'field_21615': 'this$0',
+    'field_21611': 'pendingSuggestions', 'field_21598': 'screen', 'field_21599': 'input',
+    'field_21600': 'font', 'field_21604': 'suggestionLineLimit', 'field_21605': 'anchorToBottom',
+    'method_1882': 'getValue', 'method_1859': 'getInnerWidth', 'method_1727': 'width', 'comp_4798': 'x',
     'method_23920': 'showSuggestions', 'method_2373': 'extractRenderState', 'method_25303': 'text',
     'class_4717$class_464': 'net.minecraft.client.gui.components.CommandSuggestions$SuggestionsList',
     'class_4717': 'net.minecraft.client.gui.components.CommandSuggestions',
@@ -79,7 +83,11 @@ def adapt_named(source, text):
             'fillNodeUsage(Lcom/mojang/brigadier/context/SuggestionContext;Lnet/minecraft/network/chat/Style;)Ljava/util/List;')
         text = text.replace('    // Both calls read the same usage string: once to draw it and once to measure it.\n', '')
         text = text.replace('require = 2, allow = 2', 'require = 1, allow = 1')
+    text = text.replace('import net.minecraft.class_4717;',
+                        'import net.minecraft.client.gui.components.CommandSuggestions;')
+    text = text.replace('private class_4717 field_21615;', 'private CommandSuggestions field_21615;')
     text = text.replace('net.minecraft.class_4717', 'class_4717')
+    text = text.replace('field_21598.field_22789', 'screen.width').replace('field_21598.field_22790', 'screen.height')
     for old, named in NAMED_CLASSES.items():
         text = text.replace(f'import net.minecraft.{old};', f'import {named};')
         text = text.replace(f'net/minecraft/{old};', f'{named.replace(".", "/")};')
@@ -91,7 +99,8 @@ def build(variant, classpath, javac):
     label, versions, loader = VARIANTS[variant]
     named = variant.startswith('named')
     java_version = '25' if named else '21'
-    output = ROOT / f'zh-command-hints-{VERSION}-mc{label}.jar'
+    output = ROOT / 'dist' / f'zh-command-hints-{VERSION}-mc{label}.jar'
+    output.parent.mkdir(exist_ok=True)
     staging = ROOT / '.build'
     staging.mkdir(exist_ok=True)
     work = staging / f'compile-{variant}-{uuid4().hex}'
@@ -106,6 +115,7 @@ def build(variant, classpath, javac):
                 adapted = original.replace('Ljava/lang/String;III)V', 'Ljava/lang/String;III)I')
                 adapted = adapted.replace('private void zhcommandhints$draw', 'private int zhcommandhints$draw')
                 adapted = adapted.replace('        context.method_27535', '        return context.method_27535')
+                adapted = adapted.replace('x, y, original);\n            return;', 'x, y, original);\n            return x;')
             if source.name == 'CustomLabelsScreen.java' and (named or variant == 'legacy'):
                 adapted = adapt_list_input(adapted, 'legacy' if variant == 'legacy' else 'named')
             if named:

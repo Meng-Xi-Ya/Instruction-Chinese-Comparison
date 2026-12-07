@@ -21,6 +21,8 @@ public final class MenuIntegration implements ModMenuApi {
         private HintSettings.Order order = HintSettings.get().order;
         private HintSettings.Style english = HintSettings.get().english;
         private HintSettings.Style chinese = HintSettings.get().chinese;
+        private HintSettings.Layout layout = HintSettings.get().layout;
+        private HintSettings.Rows rows = HintSettings.get().rows;
         private boolean saveFailed;
 
         SettingsScreen(class_437 parent) {
@@ -40,9 +42,17 @@ public final class MenuIntegration implements ModMenuApi {
             });
             styleButtons(true, left, top + 36, columnWidth);
             styleButtons(false, left + columnWidth + GAP, top + 36, columnWidth);
-            button("自定义指令对照", left, top + 139, width, button ->
+            button("候选 · " + layout.label, left, top + 139, columnWidth, button -> {
+                layout = next(layout);
+                setCaption(button, "候选 · " + layout.label);
+            });
+            button("行数 · " + rows.label, left + columnWidth + GAP, top + 139, columnWidth, button -> {
+                rows = next(rows);
+                setCaption(button, "行数 · " + rows.label);
+            });
+            button("自定义指令对照", left, top + 161, columnWidth, button ->
                     field_22787.method_1507(new CustomLabelsScreen(this)));
-            button("保存并返回", left, top + 161, width, button -> {
+            button("保存并返回", left + columnWidth + GAP, top + 161, columnWidth, button -> {
                 try {
                     settings().save();
                     method_25419();
@@ -84,7 +94,7 @@ public final class MenuIntegration implements ModMenuApi {
         }
 
         private HintSettings settings() {
-            return new HintSettings(order, english, chinese);
+            return new HintSettings(order, english, chinese, layout, rows);
         }
 
         private int top() {
