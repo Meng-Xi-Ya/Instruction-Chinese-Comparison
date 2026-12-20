@@ -92,9 +92,16 @@ public final class CommandLabels {
     }
 
     public static String translation(String original, int start, String input) {
+        return translation(original, start, input, CommandScope.ROOT);
+    }
+
+    public static String translation(String original, int start, String input, CommandScope scope) {
         if (!input.startsWith("/") || start < 1 || start > input.length()) return null;
         String customLabel = custom().lookup(original, start, input);
         if (customLabel != null) return customLabel;
+        if (scope.start() > 1 && start >= scope.start() && scope.input().equals(input)) {
+            return translation(original, start - scope.start() + 1, "/" + input.substring(scope.start()));
+        }
         String key = original.toLowerCase(Locale.ROOT);
         String label;
         if (start == 1) {
@@ -107,7 +114,7 @@ public final class CommandLabels {
         return label != null || start == 1 ? label : ArgumentLabels.translate(original, input, start);
     }
 
-    static String format(String original, String label, HintSettings.Order order) {
+    public static String format(String original, String label, HintSettings.Order order) {
         if (label == null) return original;
         switch (order) {
             case CHINESE_FIRST: return label + ":" + original;

@@ -1,0 +1,12 @@
+/.build/
+/dist/
+/archive/
+/tmp*/
+/.gradle/
+/build/
+/run/
+*.class
+*.log
+__pycache__/
+.env
+/.idea/

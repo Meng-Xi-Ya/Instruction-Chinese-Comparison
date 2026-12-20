@@ -8,17 +8,25 @@ import net.minecraft.class_332;
 public record CandidateLayout(int englishWidth, int chineseWidth) {
     private static final int GAP = 8;
 
-    public interface Owner { CandidateLayout zhcommandhints$layout(); }
+    public interface Owner {
+        CandidateLayout zhcommandhints$layout();
+        CommandScope zhcommandhints$scope();
+    }
 
     public int width() { return englishWidth + GAP + chineseWidth; }
 
     public static CandidateLayout measure(class_327 font, List<Suggestion> suggestions, String input, int available) {
+        return measure(font, suggestions, input, available, CommandScope.ROOT);
+    }
+
+    public static CandidateLayout measure(class_327 font, List<Suggestion> suggestions, String input, int available,
+                                          CommandScope scope) {
         if (available <= GAP + 16) return null;
         int english = 0;
         int chinese = 0;
         for (Suggestion candidate : suggestions) {
             String original = candidate.getText();
-            String label = CommandLabels.translation(original, candidate.getRange().getStart(), input);
+            String label = CommandLabels.translation(original, candidate.getRange().getStart(), input, scope);
             english = Math.max(english, font.method_1727(original) + 1);
             if (label != null) chinese = Math.max(chinese, font.method_1727(label) + 1);
         }

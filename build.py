@@ -13,6 +13,10 @@ VERSION = '1.7.8'
 
 
 def adapt_list_input(text, kind):
+    for marker in ('INPUT_FACTORY', 'LEGACY_INPUT', 'EVENT_INPUT'):
+        for suffix in ('', '_END'):
+            if text.count(f'// {marker}{suffix}\n') != 1:
+                raise ValueError(f'Expected one {marker}{suffix} marker')
     drop = 'EVENT_INPUT' if kind == 'legacy' else 'LEGACY_INPUT'
     result = re.sub(rf'    // {drop}\n.*?    // {drop}_END\n', '', text, flags=re.S)
     row_type = 'LegacyRows' if kind == 'legacy' else 'EventRows'
@@ -116,7 +120,7 @@ def build(variant, classpath, javac):
                 adapted = adapted.replace('private void zhcommandhints$draw', 'private int zhcommandhints$draw')
                 adapted = adapted.replace('        context.method_27535', '        return context.method_27535')
                 adapted = adapted.replace('x, y, original);\n            return;', 'x, y, original);\n            return x;')
-            if source.name == 'CustomLabelsScreen.java' and (named or variant == 'legacy'):
+            if source.name == 'CommandRows.java' and (named or variant == 'legacy'):
                 adapted = adapt_list_input(adapted, 'legacy' if variant == 'legacy' else 'named')
             if named:
                 adapted = adapt_named(source.name, adapted)

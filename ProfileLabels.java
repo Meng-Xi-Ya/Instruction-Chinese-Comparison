@@ -2,7 +2,6 @@ package local.zhcommandhints;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
-import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -11,25 +10,12 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Properties;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 final class ProfileLabels {
-    private static final Properties COMMANDS = new Properties();
-
-    static {
-        try (Reader reader = open("/zhcommandhints-profile.properties")) {
-            if (reader != null) COMMANDS.load(reader);
-        } catch (IOException | IllegalArgumentException e) {
-            System.getLogger("zhcommandhints").log(System.Logger.Level.WARNING, "Could not read command labels", e);
-        }
-    }
-
     private ProfileLabels() {}
 
     static String get(String path, String key) {
-        return COMMANDS.getProperty(path + "/" + key);
+        return CommandProfile.get(path + "/" + key, null);
     }
 
     static String carpetRule(String key) {
@@ -42,7 +28,6 @@ final class ProfileLabels {
     }
 
     private static final class CarpetRules {
-        private static final Pattern AMS_RULE = Pattern.compile("^ {6}([A-Za-z][A-Za-z0-9_]*): *$");
         private static final Map<String, String> NAMES = load();
 
         private static Map<String, String> load() {
@@ -72,31 +57,7 @@ final class ProfileLabels {
             String resource = "/assets/carpetamsaddition/lang/zh_cn.yml";
             try (Reader reader = open(resource)) {
                 if (reader == null) return;
-                BufferedReader lines = new BufferedReader(reader);
-                boolean translations = false;
-                boolean rules = false;
-                String rule = null;
-                for (String line; (line = lines.readLine()) != null;) {
-                    if (line.isBlank() || line.stripLeading().startsWith("#")) continue;
-                    if (!line.startsWith("   ")) {
-                        translations = line.stripTrailing().equals("  carpet_translations:");
-                        rules = false;
-                    } else if (translations && !line.startsWith("     ")) {
-                        rules = line.stripTrailing().equals("    rule:");
-                        rule = null;
-                    } else if (rules && !line.startsWith("       ")) {
-                        Matcher match = AMS_RULE.matcher(line);
-                        rule = match.matches() ? match.group(1) : null;
-                    } else if (rules && rule != null && line.startsWith("        name: ")) {
-                        String name = line.substring("        name: ".length()).strip();
-                        if (name.startsWith("'") && name.endsWith("'") && name.length() > 1) {
-                            name = name.substring(1, name.length() - 1).replace("''", "'");
-                        } else if (name.startsWith("\"") && name.endsWith("\"") && name.length() > 1) {
-                            name = name.substring(1, name.length() - 1);
-                        }
-                        add(labels, rule, name);
-                    }
-                }
+                AmsNames.read(reader, (key, name) -> add(labels, key, name));
             } catch (IOException e) {
                 System.getLogger("zhcommandhints").log(System.Logger.Level.WARNING, "Could not read " + resource, e);
             }

@@ -6,6 +6,7 @@ import com.mojang.brigadier.suggestion.Suggestions;
 import java.util.concurrent.CompletableFuture;
 import local.zhcommandhints.CandidateLayout;
 import local.zhcommandhints.CommandLabels;
+import local.zhcommandhints.CommandScope;
 import local.zhcommandhints.HintSettings;
 import net.minecraft.class_332;
 import net.minecraft.class_327;
@@ -33,23 +34,30 @@ public abstract class CommandListMixin implements CandidateLayout.Owner {
     @Shadow @Final @Mutable private int field_21604;
     @Shadow @Final private boolean field_21605;
     @Unique private CandidateLayout zhcommandhints$columns;
+    @Unique private CommandScope zhcommandhints$commandScope;
+
+    @Override
+    public CommandScope zhcommandhints$scope() {
+        return zhcommandhints$commandScope == null ? CommandScope.ROOT : zhcommandhints$commandScope;
+    }
 
     @Override
     public CandidateLayout zhcommandhints$layout() { return zhcommandhints$columns; }
 
     @Inject(method = "method_23920(Z)V", at = @At("HEAD"), require = 1)
     private void zhcommandhints$prepare(boolean narrate, CallbackInfo callback) {
+        zhcommandhints$columns = null;
+        zhcommandhints$commandScope = CommandScope.from(field_21610);
         if (field_21611 == null || !field_21611.isDone()) return;
         Suggestions suggestions = field_21611.join();
         if (suggestions.isEmpty()) return;
-        zhcommandhints$columns = null;
         if (!field_21605) return;
         HintSettings settings = HintSettings.get();
         field_21604 = settings.suggestionRows(field_21598.field_22790);
         String contents = field_21599.method_1882();
         if (!settings.twoColumns() || !contents.startsWith("/")) return;
         zhcommandhints$columns = CandidateLayout.measure(field_21600, suggestions.getList(), contents,
-                Math.min(field_21599.method_1859(), field_21598.field_22789 - 6));
+                Math.min(field_21599.method_1859(), field_21598.field_22789 - 6), zhcommandhints$scope());
     }
 
     @Redirect(method = "method_23920(Z)V",
@@ -65,7 +73,9 @@ public abstract class CommandListMixin implements CandidateLayout.Owner {
     private String zhcommandhints$measureName(Suggestion suggestion) {
         if (zhcommandhints$columns != null) return suggestion.getText();
         String input = field_21610 == null ? "" : field_21610.getReader().getString();
-        return CommandLabels.display(suggestion.getText(), suggestion.getRange().getStart(), input);
+        String text = suggestion.getText();
+        return CommandLabels.format(text, CommandLabels.translation(text, suggestion.getRange().getStart(),
+                input, zhcommandhints$scope()), HintSettings.order());
     }
 }
 
@@ -73,18 +83,28 @@ public abstract class CommandListMixin implements CandidateLayout.Owner {
 abstract class CommandListRenderMixin {
     @Shadow @Final private String field_2768;
     @Shadow @Final private class_4717 field_21615;
-    @Unique private String zhcommandhints$label;
+    @Unique private final local.zhcommandhints.RowRanges zhcommandhints$ranges = new local.zhcommandhints.RowRanges();
+
+    @Redirect(method = "method_2373(Lnet/minecraft/class_332;II)V",
+            at = @At(value = "INVOKE", target = "Lcom/mojang/brigadier/suggestion/Suggestion;getText()Ljava/lang/String;"),
+            require = 1, allow = 1)
+    private String zhcommandhints$rowText(Suggestion suggestion) {
+        return zhcommandhints$ranges.text(suggestion);
+    }
 
     @Redirect(method = "method_2373(Lnet/minecraft/class_332;II)V",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/class_332;method_25303(Lnet/minecraft/class_327;Ljava/lang/String;III)V"),
             require = 1, allow = 1)
     private void zhcommandhints$draw(class_332 context, class_327 font, String text, int x, int y, int original) {
-        CandidateLayout columns = ((CandidateLayout.Owner) field_21615).zhcommandhints$layout();
+        CandidateLayout.Owner owner = (CandidateLayout.Owner) field_21615;
+        String label = CommandLabels.translation(text, zhcommandhints$ranges.start(text),
+                field_2768, owner.zhcommandhints$scope());
+        CandidateLayout columns = owner.zhcommandhints$layout();
         if (columns != null) {
-            columns.draw(context, font, text, zhcommandhints$label, HintSettings.get(), x, y, original);
+            columns.draw(context, font, text, label, HintSettings.get(), x, y, original);
             return;
         }
-        context.method_27535(font, CandidateText.create(text, zhcommandhints$label, HintSettings.get(), original),
+        context.method_27535(font, CandidateText.create(text, label, HintSettings.get(), original),
                 x, y, original);
     }
 
@@ -95,12 +115,4 @@ abstract class CommandListRenderMixin {
         return null;
     }
 
-    @Redirect(method = "method_2373(Lnet/minecraft/class_332;II)V",
-            at = @At(value = "INVOKE", target = "Lcom/mojang/brigadier/suggestion/Suggestion;getText()Ljava/lang/String;"),
-            require = 1, allow = 1)
-    private String zhcommandhints$displayName(Suggestion suggestion) {
-        String original = suggestion.getText();
-        zhcommandhints$label = CommandLabels.translation(original, suggestion.getRange().getStart(), field_2768);
-        return original;
-    }
 }
