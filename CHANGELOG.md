@@ -1,6 +1,6 @@
 # 更新记录
 
-## 尚未发布
+## [1.8.0](https://github.com/Meng-Xi-Ya/Instruction-Chinese-Comparison/releases/tag/v1.8.0)
 
 - 识别 Brigadier 的 `run` 重定向，支持嵌套指令译文。
 - 修复候选布局残留、不同替换范围的同名候选、双斜杠词条删除及列表点击边界。

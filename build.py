@@ -10,7 +10,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parent
 RESOURCES = ROOT / 'src/main/resources'
-VERSION = '1.7.8'
+VERSION = '1.8.0'
 
 
 def adapt_list_input(text, kind):
