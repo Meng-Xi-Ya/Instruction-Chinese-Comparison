@@ -1,0 +1,22 @@
+name: 错误或漏译
+description: 报告候选显示、指令翻译或兼容性问题
+body:
+  - type: input
+    id: versions
+    attributes:
+      label: Minecraft、Fabric Loader、Java 与模组版本
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤及指令
+      description: 请说明单人或联机、相关模组、候选位置和界面缩放。请隐藏玩家名与服务器地址。
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 预期结果与实际结果
+    validations:
+      required: true

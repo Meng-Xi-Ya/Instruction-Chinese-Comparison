@@ -2,6 +2,8 @@
 
 先核对本地差异和实际构建目标。缺少 Git 元数据时，在项目外按相对路径备份将触及的文件，校验 SHA-256。逐批核对源码、测试结果和包内差异。发布、推送、部署和重启按用户授权范围执行。
 
+[架构](docs/ARCHITECTURE.md) · [开发环境](docs/DEVELOPMENT.md) · [编码规范](docs/CODING-STANDARDS.md) · [隐私](docs/PRIVACY.md) · [发行检查](docs/RELEASE.md)
+
 ## 兼容约束
 
 | 目标 | Minecraft | 最低 Loader | Java |
@@ -17,7 +19,7 @@
 
 ## 验证
 
-在项目根目录用 JDK 21 运行独立测试，测试类放在 `tests/`，避免被根目录 Java 通配符打包。
+在项目根目录用 JDK 21 运行独立测试，测试类放在 `tests/`，与 `src/main/java` 和 `src/main/resources` 分开。
 
 ```powershell
 python tests/run.py

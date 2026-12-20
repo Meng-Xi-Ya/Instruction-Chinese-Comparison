@@ -8,7 +8,8 @@ from uuid import uuid4
 root = Path(__file__).resolve().parents[1]
 sources = ['CommandProfile', 'AmsNames', 'CommandSources', 'CommandTree', 'RowPages', 'CustomLabels']
 tests = sorted((root / 'tests').glob('*Test.java'))
-classpath = str(root)
+java = root / 'src/main/java/local/zhcommandhints'
+classpath = str(root / 'src/main/resources')
 if os.getenv('ZH_BRIGADIER'):
     classpath += os.pathsep + str(Path(os.environ['ZH_BRIGADIER']).resolve())
     sources.extend(['CommandScope', 'RowRanges'])
@@ -22,7 +23,7 @@ directory.mkdir()
 work = str(directory)
 try:
     subprocess.run([str(bin_dir / 'javac'), '--release', '21', '-encoding', 'UTF-8', '-proc:none',
-                    '-cp', classpath, '-d', work, *(root / (name + '.java') for name in sources), *tests], check=True, cwd=root)
+                    '-cp', classpath, '-d', work, *(java / (name + '.java') for name in sources), *tests], check=True, cwd=root)
     for test in tests:
         subprocess.run([str(bin_dir / 'java'), '-ea', '-Djava.io.tmpdir=' + work,
                         '-cp', work + os.pathsep + classpath, 'local.zhcommandhints.' + test.stem],

@@ -1,0 +1,17 @@
+name: 功能或词条建议
+description: 提议新的指令对照或界面改进
+body:
+  - type: textarea
+    id: usecase
+    attributes:
+      label: 使用场景
+      description: 请附上脱敏指令、模组名称及适用游戏版本。
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 希望看到的效果或译文
+      description: 若有公开帮助说明，请附来源链接。
+    validations:
+      required: true

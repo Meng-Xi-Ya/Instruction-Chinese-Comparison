@@ -9,6 +9,7 @@ from uuid import uuid4
 from zipfile import ZipFile, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parent
+RESOURCES = ROOT / 'src/main/resources'
 VERSION = '1.7.8'
 
 
@@ -112,7 +113,7 @@ def build(variant, classpath, javac):
     try:
         classes = work / 'classes'
         sources = []
-        for source in sorted(ROOT.glob('*.java')):
+        for source in sorted((ROOT / 'src/main/java').rglob('*.java')):
             original = source.read_text(encoding='utf-8')
             adapted = original
             if variant == 'legacy' and source.name == 'CommandListMixin.java':
@@ -133,15 +134,15 @@ def build(variant, classpath, javac):
             sources.append(str(source))
         subprocess.run([javac, '--release', java_version, '-encoding', 'UTF-8', '-proc:none',
                         '-cp', classpath, '-d', str(classes), *sources], check=True)
-        metadata = json.loads((ROOT / 'fabric.mod.json').read_text(encoding='utf-8'))
+        metadata = json.loads((RESOURCES / 'fabric.mod.json').read_text(encoding='utf-8'))
         metadata['version'] = VERSION
         metadata['depends'].update(minecraft=versions, fabricloader=f'>={loader}', java=f'>={java_version}')
         with ZipFile(output, 'w', ZIP_DEFLATED) as package:
             package.writestr('fabric.mod.json', json.dumps(metadata, ensure_ascii=False, indent=2))
-            for resource in [ROOT / 'zhcommandhints.mixins.json', ROOT / 'zhcommandhints-profile.properties',
-                             *(ROOT / 'assets').rglob('*')]:
+            for resource in [RESOURCES / 'zhcommandhints.mixins.json', RESOURCES / 'zhcommandhints-profile.properties',
+                             *(RESOURCES / 'assets').rglob('*')]:
                 if resource.is_file():
-                    package.write(resource, resource.relative_to(ROOT).as_posix())
+                    package.write(resource, resource.relative_to(RESOURCES).as_posix())
             for compiled in sorted(classes.rglob('*.class')):
                 package.write(compiled, compiled.relative_to(classes).as_posix())
     finally:

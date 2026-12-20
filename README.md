@@ -92,4 +92,10 @@ v1.7.8 在 Minecraft 1.21（Loader 0.16.10）、1.21.11（Loader 0.17.3）、26.
 - **找不到配置入口。** 确认已安装与当前 Minecraft 版本适配的 Mod Menu，并已进入 Fabric 实例。
 - **联机时某条指令没有中文。** 服务器和其他模组可以提供自定义指令，只有已有词条的候选会显示中文。
 
+## 参与开发
+
+[贡献指南](CONTRIBUTING.md) · [开发环境与测试](docs/DEVELOPMENT.md) · [架构](docs/ARCHITECTURE.md) · [隐私](docs/PRIVACY.md) · [更新记录](CHANGELOG.md)
+
+主分支包含尚未发布的改动。安装请使用上方正式版下载链接。
+
 本项目采用 [MIT 许可证](LICENSE)。
